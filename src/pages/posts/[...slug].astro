@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', (entry) => entry.data.status === 'published');
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, category, publishedAt, styleStaleAt } = entry.data;
+---
+
+<PostLayout
+  title={title}
+  category={category}
+  publishedAt={publishedAt}
+  styleStaleAt={styleStaleAt}
+>
+  <Content />
+</PostLayout>

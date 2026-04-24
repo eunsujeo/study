@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { categories, getCategory } from '../../lib/categories';
+
+export async function getStaticPaths() {
+  return categories.map((c) => ({
+    params: { name: c.id },
+    props: { categoryId: c.id },
+  }));
+}
+
+const { categoryId } = Astro.props;
+const category = getCategory(categoryId)!;
+
+const posts = await getCollection(
+  'posts',
+  (entry) => entry.data.status === 'published' && entry.data.category === categoryId,
+);
+
+const sorted = posts.sort((a, b) => {
+  const da = a.data.publishedAt ? Date.parse(a.data.publishedAt) : 0;
+  const db = b.data.publishedAt ? Date.parse(b.data.publishedAt) : 0;
+  return db - da;
+});
+---
+
+<BaseLayout title={category.name} description={category.description}>
+  <h1>{category.name}</h1>
+  <p style="color: var(--color-text-muted);">{category.description}</p>
+
+  {sorted.length === 0 ? (
+    <p style="margin-top: 2rem; color: var(--color-text-muted);">
+      이 카테고리에 게시된 문서가 아직 없습니다.
+    </p>
+  ) : (
+    <div class="post-list">
+      {sorted.map((entry) => (
+        <PostCard
+          slug={entry.id}
+          title={entry.data.title}
+          category={entry.data.category}
+          publishedAt={entry.data.publishedAt}
+        />
+      ))}
+    </div>
+  )}
+</BaseLayout>

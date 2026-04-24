@@ -1,0 +1,46 @@
+{
+  "name": "study-notes-site",
+  "version": "0.1.0",
+  "description": "스터디 노트 문서 사이트",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "validate": "tsx tools/validate.ts",
+    "style:check": "tsx tools/style-check.ts",
+    "publish": "tsx tools/publish.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/check": "^0.9.8",
+    "@astrojs/cloudflare": "^13.2.1",
+    "@astrojs/mdx": "^5.0.4",
+    "astro": "^6.1.9",
+    "typescript": "^5.9.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^25.6.0",
+    "@vitest/ui": "^4.1.5",
+    "eslint": "^10.2.1",
+    "js-yaml": "^4.1.1",
+    "playwright": "^1.59.1",
+    "prettier": "^3.8.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "tsx": "^4.21.0",
+    "vitest": "^4.1.5"
+  },
+  "overrides": {
+    "vite": "^7"
+  }
+}

@@ -1,0 +1,32 @@
+---
+import { getCategory } from '../lib/categories';
+
+interface Props {
+  slug: string;
+  title: string;
+  category: string;
+  publishedAt?: string;
+  excerpt?: string;
+}
+
+const { slug, title, category, publishedAt, excerpt } = Astro.props;
+const cat = getCategory(category);
+const dateLabel = publishedAt
+  ? new Date(publishedAt).toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    })
+  : null;
+---
+
+<article class="post-card">
+  <a href={`/posts/${slug}/`}>
+    <h3 class="post-card-title">{title}</h3>
+    <div class="post-card-meta">
+      {cat && <span class="badge">{cat.name}</span>}
+      {dateLabel && <time datetime={publishedAt}>{dateLabel}</time>}
+    </div>
+    {excerpt && <p style="margin-top: 0.5rem; color: var(--color-text-muted); font-size: 0.9375rem;">{excerpt}</p>}
+  </a>
+</article>

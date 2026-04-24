@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://study-notes-site.pages.dev/sitemap.xml
+
+# Note: Cloudflare Pages preview subdomains are protected by Cloudflare Access,
+# which blocks crawler access at the edge before robots.txt is evaluated.

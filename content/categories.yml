@@ -1,0 +1,8 @@
+- id: blockchain
+  name: 블록체인
+  description: 블록체인 기술, 합의 알고리즘, 분산 시스템에 대한 학습 노트.
+  order: 1
+- id: ai
+  name: AI
+  description: 머신러닝, 딥러닝, 언어 모델 등 인공지능 관련 학습 노트.
+  order: 2

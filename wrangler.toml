@@ -1,0 +1,11 @@
+name = "study-notes-site"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+# Cloudflare Pages 추가 설정 안내:
+# - Production branch: main
+# - Preview deployments: 모든 비-main 브랜치 (자동)
+# - Cloudflare Access 정책 (수동 콘솔 설정 필요):
+#   * Application: Pages preview 도메인 (*.study-notes-site.pages.dev)
+#   * Policy: Email OTP 또는 SSO, Allow rule with content/author.yml의 email
+#   * Production 도메인은 Access 보호하지 않음 (공개 사이트)

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    outputs:
+      build-success: ${{ steps.build.outputs.success }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Phase 4 (US2)에서 활성화 — 검증 도구 구현 후 주석 해제
+      # - name: Style guide integrity check
+      #   run: npm run style:check
+      #
+      # - name: Validate all documents
+      #   run: npm run validate
+
+      - name: Run integration tests
+        run: npm test
+
+      - name: Build site
+        id: build
+        run: |
+          npm run build
+          echo "success=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  deploy-preview:
+    needs: validate-and-build
+    if: github.event_name == 'pull_request' && needs.validate-and-build.outputs.build-success == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Deploy to Cloudflare Pages (preview)
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: study-notes-site
+          directory: dist
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          # 미리보기 도메인은 Cloudflare Access(이메일 OTP)로 보호 (FR-011, wrangler.toml 참고)
+
+  deploy-production:
+    needs: validate-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate-and-build.outputs.build-success == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Deploy to Cloudflare Pages (production)
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: study-notes-site
+          directory: dist
+          branch: main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          # 빌드 실패 시 이 단계가 실행되지 않으므로 직전 성공 배포가 그대로 유지됨 (FR-015)

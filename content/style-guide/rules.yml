@@ -1,0 +1,15 @@
+version: "1.0.0"
+rules:
+  - id: heading-hierarchy
+    severity: error
+    target: heading
+    pattern: "no-skip-h2-to-h4"
+    message: "h2 다음에는 h3가 와야 합니다 (h4로 건너뛰지 마세요)."
+    fixSuggestion: "h2 다음 섹션은 h3로 작성하세요."
+
+  - id: external-link-required-https
+    severity: error
+    target: link
+    pattern: "^http://"
+    message: "외부 링크는 HTTPS여야 합니다."
+    fixSuggestion: "http:// → https:// 로 변경하세요."

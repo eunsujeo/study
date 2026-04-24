@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = await getCollection('posts', (entry) => entry.data.status === 'published');
+const recent = posts
+  .sort((a, b) => {
+    const da = a.data.publishedAt ? Date.parse(a.data.publishedAt) : 0;
+    const db = b.data.publishedAt ? Date.parse(b.data.publishedAt) : 0;
+    return db - da;
+  })
+  .slice(0, 10);
+---
+
+<BaseLayout title="스터디 노트">
+  <h1>스터디 노트</h1>
+  <p style="color: var(--color-text-muted);">
+    학습한 내용을 정리합니다. 카테고리를 선택해 탐색하세요.
+  </p>
+
+  <CategoryNav />
+
+  <h2 style="margin-top: 2rem;">최근 게시</h2>
+
+  {recent.length === 0 ? (
+    <p style="color: var(--color-text-muted);">아직 게시된 문서가 없습니다.</p>
+  ) : (
+    <div class="post-list">
+      {recent.map((entry) => (
+        <PostCard
+          slug={entry.id}
+          title={entry.data.title}
+          category={entry.data.category}
+          publishedAt={entry.data.publishedAt}
+        />
+      ))}
+    </div>
+  )}
+</BaseLayout>

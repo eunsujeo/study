@@ -1,0 +1,41 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getCategory } from '../lib/categories';
+
+interface Props {
+  title: string;
+  category: string;
+  publishedAt?: string;
+  styleStaleAt?: string;
+  description?: string;
+}
+
+const { title, category, publishedAt, styleStaleAt, description } = Astro.props;
+const cat = getCategory(category);
+const dateLabel = publishedAt
+  ? new Date(publishedAt).toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  : null;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="prose">
+    <header style="margin-bottom: 1.5rem;">
+      <h1 style="margin-bottom: 0.5rem;">{title}</h1>
+      <div class="post-card-meta">
+        {cat && <a href={`/categories/${cat.id}/`} class="badge" style="text-decoration: none;">{cat.name}</a>}
+        {dateLabel && <time datetime={publishedAt}>{dateLabel}</time>}
+        {styleStaleAt && (
+          <span class="style-stale-badge" title={`스타일 가이드 변경 시점: ${styleStaleAt}`}>
+            스타일 미준수
+          </span>
+        )}
+      </div>
+    </header>
+
+    <slot />
+  </article>
+</BaseLayout>

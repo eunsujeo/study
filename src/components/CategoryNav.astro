@@ -1,0 +1,13 @@
+---
+import { categories } from '../lib/categories';
+
+const sorted = [...categories].sort(
+  (a, b) => (a.order ?? 999) - (b.order ?? 999),
+);
+---
+
+<nav class="category-nav" aria-label="카테고리">
+  {sorted.map((c) => (
+    <a href={`/categories/${c.id}/`}>{c.name}</a>
+  ))}
+</nav>
